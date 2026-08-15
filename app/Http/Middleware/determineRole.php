@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Middleware\Middlewares;
+namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
@@ -11,20 +11,24 @@ class determineRole
     /**
      * Handle an incoming request.
      *
-     * @param  Closure(Request): (Response)  $next
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  string  ...$roles
+     * @return \Symfony\Component\HttpFoundation\Response
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (auth()->check()) {
-            $user = auth()->user();
-            if ($user->role == 'admin') {
-                $request->attributes->set('role', 'admin');
-            } elseif ($user->role == 'sub_admin') {
-                $request->attributes->set('role', 'sub_admin');
-            } elseif ($user->role == 'client') {
-                $request->attributes->set('role', 'client');
-            }
+        if (!auth()->check()) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
         }
+
+        $user = auth()->user();
+
+        // Check if the user's role matches any of the allowed roles
+        if (!empty($roles) && !in_array($user->role, $roles)) {
+            return response()->json(['message' => 'Forbidden: You do not have the required permissions.'], 403);
+        }
+
         return $next($request);
     }
 }

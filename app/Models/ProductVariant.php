@@ -23,6 +23,11 @@ class ProductVariant extends Model implements HasMedia
         return $this->belongsTo(Product::class);
     }
 
+    public function size()
+    {
+        return $this->belongsTo(Size::class);
+    }
+
     public function favourites()
     {
         return $this->hasMany(Favourit::class);

@@ -8,7 +8,7 @@ class Favourit extends Model
 {
     protected $fillable = [
         'user_id',
-        'product_variant_id',
+        'product_id',
     ];
 
     public function user()
@@ -16,8 +16,8 @@ class Favourit extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function product_variant()
+    public function product()
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(Product::class);
     }
 }

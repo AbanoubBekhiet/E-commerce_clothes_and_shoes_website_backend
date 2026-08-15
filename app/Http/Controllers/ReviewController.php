@@ -6,43 +6,74 @@ use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function add_review(Request $request)
     {
-        //
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string',
+        ]);
+
+        $review = Review::create([
+            'product_id' => $request->product_id,
+            'user_id' => Auth::user()->id,
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
+
+        return successResponse($review,"review added successfully",201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function update_review(Request $request)
     {
-        //
+        $request->validate([
+            'review_id' => 'required|exists:reviews,id',
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string',
+        ]);
+
+        $review = Review::where('id', $request->review_id)->where('user_id', Auth::user()->id)->first();
+        if (!$review) {
+            return errorResponse("review not found",404);
+        }
+        $review->update([
+            'rating' => $request->rating,
+            'comment' => $request->comment,
+        ]);
+
+        return successResponse($review,"review updated successfully",200);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function delete_review(Request $request)
     {
-        //
+        $request->validate([
+            'review_id' => 'required|exists:reviews,id',
+        ]);
+
+        $review = Review::where('id', $request->review_id)->where('user_id', Auth::user()->id)->first();
+        if (!$review) {
+            return errorResponse("review not found",404);
+        }
+        $review->delete();
+
+        return successResponse(null,"review deleted successfully",200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function get_product_reviews(Request $request)
     {
-        //
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+        ]);
+
+        $reviews = Review::where('product_id', $request->product_id)->cursorPaginate(30);
+
+        return successResponse($reviews,"reviews",200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function get_user_reviews()
     {
-        //
+        $reviews = Review::where('user_id', Auth::user()->id)->with('product')->cursorPaginate(30);
+
+        return successResponse($reviews,"reviews",200);
     }
 }

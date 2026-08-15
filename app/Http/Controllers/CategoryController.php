@@ -13,7 +13,11 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::with('products')->cursorPaginate(10);
+        $categories = Category::with('products')->cursorPaginate(30);
+        $categories->each(function($category){
+            $category->image_url = $category->getFirstMediaUrl('categories');
+        });
+
         if($categories->isEmpty()){
             return $this->errorResponse("No categories found", 404);
         }
@@ -39,7 +43,12 @@ class CategoryController extends Controller
      */
     public function show(string $id)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::findOrFail($id)->with('products')->get();
+
+        $category->products->each(function($product){
+            $product->image_url = $product->getFirstMediaUrl('products');
+        });
+        $category->image_url = $category->getFirstMediaUrl('categories');
         if($category->isEmpty()){
             return $this->errorResponse("Category not found", 404);
         }

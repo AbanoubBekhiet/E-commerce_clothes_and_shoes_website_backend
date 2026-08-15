@@ -31,4 +31,8 @@ class Product extends Model implements HasMedia
     {
         return $this->hasMany(Favourit::class);
     }
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 }

@@ -3,46 +3,57 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Favourit;
+use Illuminate\Support\Facades\Auth;
 
 class FavouritController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function add_to_favourit(Request $request)
     {
-        //
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+        ]);
+        $favourit = Favourit::where('user_id', Auth::user()->id)->where('product_id', $request->product_id)->first();
+        if ($favourit) {
+            return errorResponse("product is already in favourit",400);
+        }
+         Favourit::create([
+            'user_id' => Auth::user()->id,
+            'product_id' => $request->product_id,
+        ]);
+        
+        return successResponse(null,"product added to favourit",201);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function remove_from_favourit(Request $request)
     {
-        //
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+        ]);
+        $favourit = Favourit::where('user_id', Auth::user()->id)->where('product_id', $request->product_id)->first();
+        if (!$favourit) {
+            return errorResponse("product is not in favourit",400);
+        }
+        $favourit->delete();
+        return successResponse(null,"product removed from favourit",200);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function get_favourit(Request $request)
     {
-        //
+        $favourits = Favourit::where('user_id', Auth::user()->id)->with('product')->cursorPaginate(30);
+        return successResponse($favourits,"favourits",200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function is_favourit(Request $request)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+        ]);
+        $favourit = Favourit::where('user_id', Auth::user()->id)->where('product_id', $request->product_id)->first();
+        if ($favourit) {
+            return successResponse(true,"product is in favourit",200);
+        }
+        return successResponse(false,"product is not in favourit",200);
+        
     }
 }
